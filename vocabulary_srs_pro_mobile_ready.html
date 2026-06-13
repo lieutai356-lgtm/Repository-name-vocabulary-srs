@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>Vocabulary SRS Pro - Study Edit</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;--card:#ffffff;--text:#182033;--muted:#6b7280;--primary:#6366f1;
+      --primary2:#8b5cf6;--danger:#ef4444;--ok:#22c55e;--warn:#f59e0b;
+      --border:#e5e7eb;--shadow:0 10px 30px rgba(20,20,40,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    button,input,textarea,select{font:inherit}
+    button{border:0;border-radius:14px;padding:12px 16px;cursor:pointer;background:var(--primary);color:white;font-weight:700}
+    button.secondary{background:#eef2ff;color:#3730a3}
+    button.ghost{background:white;color:var(--text);border:1px solid var(--border)}
+    button.danger{background:#fee2e2;color:#991b1b}
+    button.ok{background:#dcfce7;color:#166534}
+    button.warn{background:#fef3c7;color:#92400e}
+    button:active{transform:scale(.98)}
+    input,textarea,select{width:100%;border:1px solid var(--border);border-radius:14px;padding:12px;background:white;color:var(--text)}
+    textarea{min-height:150px;resize:vertical}
+    .app{max-width:1180px;margin:auto;padding:16px}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;color:white;font-weight:900}
+    .brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 14px}
+    .tab{background:white;color:var(--text);border:1px solid var(--border);white-space:nowrap}
+    .tab.active{background:var(--primary);color:white}
+    .grid{display:grid;grid-template-columns:330px 1fr;gap:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:16px}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .stat{background:#f8fafc;border:1px solid var(--border);border-radius:18px;padding:12px;cursor:pointer}
+    .stat b{font-size:22px}.stat span{display:block;color:var(--muted);font-size:12px}
+    .topic-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:360px;overflow:auto}
+    .topic{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:16px;background:#fff}
+    .topic.active{border-color:var(--primary);background:#eef2ff}
+    .topic small{color:var(--muted)}
+    .toolbar{display:grid;grid-template-columns:1fr 155px 150px 140px 130px;gap:10px;margin-bottom:12px;align-items:center}
+    .hidden{display:none!important}
+    .audio-toggle{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 12px;font-weight:700;white-space:nowrap}
+    .audio-toggle input{width:auto}
+    .flash-wrap{min-height:520px;display:grid;place-items:center}
+    .flashcard{width:min(680px,100%);min-height:390px;border-radius:28px;background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--border);box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+    .badge{display:inline-flex;gap:6px;align-items:center;background:#eef2ff;color:#3730a3;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;margin:4px 4px 0 0}
+    .word{font-size:44px;line-height:1.05;margin:18px 0 4px;font-weight:900}
+    .ipa{font-size:18px;color:var(--muted)}
+    .meaning{font-size:24px;font-weight:800;margin-top:14px}
+    .sentence{font-size:20px;line-height:1.5;margin:18px 0}
+    .vn{color:var(--muted);line-height:1.5}
+    .hint{color:var(--primary);font-weight:700}
+    .answer-box{margin-top:18px;display:grid;gap:10px}
+    .answer-row{display:grid;grid-template-columns:1fr 120px 100px;gap:10px}
+    .sentence-line{display:flex;align-items:flex-start;gap:8px}
+    .speaker{width:42px;height:42px;border-radius:999px;padding:0;display:inline-grid;place-items:center;background:#eef2ff;color:#3730a3;border:1px solid var(--border);flex:0 0 auto}
+    .word-speaker{display:inline-flex;align-items:center;gap:8px;margin-top:8px}
+    .card-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-bottom:8px}
+    .icon-btn{width:42px;height:42px;border-radius:999px;padding:0;display:inline-grid;place-items:center;background:#fff;color:var(--text);border:1px solid var(--border)}
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+    .modal-bg.show{display:flex}
+    .modal{width:min(760px,100%);max-height:90vh;overflow:auto;background:white;border-radius:24px;box-shadow:var(--shadow);padding:18px;border:1px solid var(--border)}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .modal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .modal-grid .wide{grid-column:1/-1}
+    .modal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+    .answer-result{border-radius:16px;padding:12px;background:#f8fafc;border:1px solid var(--border);font-weight:800}
+    .answer-result.good{background:#dcfce7;color:#166534}
+    .answer-result.bad{background:#fee2e2;color:#991b1b}
+    .answer-result.near{background:#fef3c7;color:#92400e}
+    .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;position:relative;z-index:5}
+    .controls button{min-height:48px}
+    .study-card-area{padding-bottom:92px}
+    .srs-fixed{
+      position:sticky;
+      bottom:10px;
+      z-index:20;
+      background:rgba(255,255,255,.92);
+      backdrop-filter:blur(10px);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:10px;
+      box-shadow:var(--shadow);
+    }
+    .random-toggle{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 12px;font-weight:700;white-space:nowrap}
+    .random-toggle input{width:auto}
+    .voice-panel{display:grid;grid-template-columns:1fr 120px 120px 90px;gap:8px;align-items:center;margin-bottom:12px}
+    .voice-panel label{font-size:12px;color:var(--muted);font-weight:700}
+    .voice-panel select,.voice-panel input{padding:9px;border-radius:12px}
+    @media(max-width:900px){.voice-panel{grid-template-columns:1fr}}
+
+    .move-bar{display:grid;grid-template-columns:1fr 180px 140px 130px;gap:10px;margin:10px 0;align-items:center}
+    .checkcell{width:36px;text-align:center}
+    .list{overflow:auto;max-height:620px}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    th{position:sticky;top:0;background:white;z-index:1}
+    tr:hover{background:#f8fafc}
+    .pill{padding:4px 8px;border-radius:999px;background:#f1f5f9;font-size:12px}
+    .level-pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#eef2ff;color:#3730a3;margin-top:4px}
+    .level-deep{background:#dcfce7;color:#166534}
+    .level-new{background:#f1f5f9;color:#475569}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .wide{grid-column:1/-1}
+    .section-title{margin:0 0 10px;font-size:18px}
+    .muted{color:var(--muted)}
+    .empty{text-align:center;padding:40px;color:var(--muted)}
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:white;padding:12px 16px;border-radius:14px;box-shadow:var(--shadow);z-index:99}
+    .fullscreen .app{max-width:none}
+    .fullscreen .top,.fullscreen .tabs,.fullscreen aside{display:none}
+    .fullscreen .grid{display:block}
+    .fullscreen .card.study{min-height:100vh;border-radius:0;display:grid;place-items:center}
+    .fullscreen .flash-wrap{width:100%}
+    @media(max-width:900px){
+      .grid{grid-template-columns:1fr}
+      .toolbar{grid-template-columns:1fr}
+      .move-bar{grid-template-columns:1fr}
+      .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;position:relative;z-index:5}
+    .controls button{min-height:48px}
+    .study-card-area{padding-bottom:92px}
+    .srs-fixed{
+      position:sticky;
+      bottom:10px;
+      z-index:20;
+      background:rgba(255,255,255,.92);
+      backdrop-filter:blur(10px);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:10px;
+      box-shadow:var(--shadow);
+    }
+    .random-toggle{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 12px;font-weight:700;white-space:nowrap}
+    .random-toggle input{width:auto}
+    .voice-panel{display:grid;grid-template-columns:1fr 120px 120px 90px;gap:8px;align-items:center;margin-bottom:12px}
+    .voice-panel label{font-size:12px;color:var(--muted);font-weight:700}
+    .voice-panel select,.voice-panel input{padding:9px;border-radius:12px}
+    @media(max-width:900px){.voice-panel{grid-template-columns:1fr}}
+
+      .word{font-size:36px}
+      .form-grid{grid-template-columns:1fr}
+    }
+      /* MOBILE_READY_PATCH */
+
+    html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+    body{padding-bottom:env(safe-area-inset-bottom)}
+    input,textarea,select{font-size:16px}
+    button{min-height:44px}
+    @media(max-width:600px){
+      .app{padding:10px}
+      .top{align-items:flex-start;flex-direction:column}
+      .brand h1{font-size:18px}
+      .brand p{font-size:12px}
+      .tabs{gap:6px;padding-bottom:10px}
+      .tab{padding:10px 12px;font-size:14px}
+      .card{border-radius:18px;padding:12px}
+      .flash-wrap{min-height:calc(100vh - 290px)}
+      .flashcard{min-height:360px;border-radius:22px;padding:16px}
+      .word{font-size:32px}
+      .meaning{font-size:22px}
+      .sentence{font-size:18px}
+      .controls{grid-template-columns:repeat(4,1fr);gap:6px}
+      .controls button{padding:10px 6px;font-size:13px}
+      .srs-fixed{bottom:max(8px, env(safe-area-inset-bottom));border-radius:18px}
+      .answer-row{grid-template-columns:1fr}
+      .speaker{width:40px;height:40px}
+      .move-bar{grid-template-columns:1fr}
+      table{font-size:13px}
+      th,td{padding:8px}
+      .modal{border-radius:18px;padding:14px}
+      .modal-grid{grid-template-columns:1fr}
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">V</div>
+      <div><h1>Vocabulary SRS Pro</h1><p>Audio chuẩn: Word + Sentence · Again Hard Good Easy</p></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="ghost" onclick="repairDatabase()">Repair Database</button>
+      <button class="ghost" onclick="exportJSON()">Backup</button>
+      <button class="ghost" onclick="document.getElementById('jsonFile').click()">Restore</button>
+      <input id="jsonFile" type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('study',this)">Học</button>
+    <button class="tab" onclick="showPage('words',this)">Danh sách từ</button>
+    <button class="tab" onclick="showPage('add',this)">Thêm từ</button>
+    <button class="tab" onclick="showPage('import',this)">Import CSV</button>
+    <button class="tab" onclick="showPage('graph',this)">Mạng lưới từ</button>
+    <button class="tab" onclick="showPage('trash',this);renderTrash()">Thùng rác</button>
+    <button class="tab" onclick="showPage('settings',this);populateVoices()">Cài đặt</button>
+  </div>
+
+  <div class="grid">
+    <aside class="card">
+      <h3 class="section-title">Tổng quan</h3>
+      <div class="stats">
+        <div class="stat" onclick="setMemoryFilter('all')"><b id="totalWords">0</b><span>Tổng từ</span></div>
+        <div class="stat" onclick="setMemoryFilter('studied')"><b id="studiedWords">0</b><span>Đã học</span></div>
+        <div class="stat" onclick="setMemoryFilter('due')"><b id="dueWords">0</b><span>Cần ôn hôm nay</span></div>
+        <div class="stat" onclick="setMemoryFilter('deep')"><b id="deepWords">0</b><span>Nhớ sâu</span></div>
+        <div class="stat" onclick="setMemoryFilter('known')"><b id="knownWords">0</b><span>Đang nhớ</span></div>
+        <div class="stat" onclick="setMemoryFilter('all')"><b id="topicCount">0</b><span>Topic</span></div>
+      </div>
+      <h3 class="section-title" style="margin-top:18px">Cấp độ ghi nhớ</h3>
+      <div id="memoryLevelList" class="topic-list" style="max-height:none"></div>
+      <h3 class="section-title" style="margin-top:18px">Topic</h3>
+      <button class="secondary" onclick="createTopic()">+ Tạo topic</button>
+      <div class="topic-list" id="topicList"></div>
+    </aside>
+
+    <main>
+      <section id="page-study" class="card study">
+        <div class="toolbar">
+          <input id="studySearch" placeholder="Tìm từ khi học..." oninput="renderStudy()">
+          <select id="studyMode" onchange="renderStudy()">
+            <option value="due">SRS: tới hạn + từ mới</option>
+            <option value="all">Tất cả từ</option>
+            <option value="new">Từ mới</option>
+            <option value="studied">Từ đã học</option>
+          </select>
+          <label class="audio-toggle"><input id="autoAudio" type="checkbox" checked onchange="saveAudioSetting()"> Auto Audio</label>
+          <label class="random-toggle"><input id="randomStudy" type="checkbox" onchange="saveRandomSetting()"> Random</label>
+          <button class="ghost" onclick="toggleFullscreen()">Toàn màn hình</button>
+        </div>
+        <div class="flash-wrap" id="flashWrap"></div>
+      </section>
+
+      <section id="page-words" class="card hidden">
+        <div class="toolbar" style="grid-template-columns:1fr 160px 130px">
+          <input id="wordSearch" placeholder="Tìm kiếm Word / Meaning / Topic..." oninput="renderWords()">
+          <select id="levelFilter" onchange="renderWords()">
+            <option value="">Mọi trình độ</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+          </select>
+          <button class="danger" onclick="deleteCurrentTopic()">Xóa topic</button>
+        </div>
+        <div class="muted" id="memoryFilterLabel" style="margin-bottom:8px"></div>
+        <div class="move-bar">
+          <button class="ghost" onclick="toggleSelectAllVisible()">Chọn / bỏ chọn từ đang hiện</button>
+          <select id="moveTopicSelect"></select>
+          <button class="secondary" onclick="moveSelectedWords()">Move</button>
+          <button class="ghost" onclick="createTopic()">+ Topic</button>
+        </div>
+        <div class="muted" id="selectedCount" style="margin-bottom:8px">Đã chọn 0 từ</div>
+        <div class="list"><table><thead><tr><th class="checkcell">✓</th><th>Word</th><th>Meaning</th><th>Topic</th><th>SRS</th><th>Cấp độ</th><th></th></tr></thead><tbody id="wordRows"></tbody></table></div>
+      </section>
+
+      <section id="page-add" class="card hidden">
+        <h3 class="section-title">Thêm / sửa từ</h3>
+        <div class="form-grid" id="wordForm"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button onclick="saveWord()">Lưu từ</button>
+          <button class="ghost" onclick="clearForm()">Xóa form</button>
+        </div>
+      </section>
+
+      <section id="page-import" class="card hidden">
+        <h3 class="section-title">Import CSV V2</h3>
+        <p class="muted">Dán CSV có header. Web sẽ tự bỏ từ trùng trong cùng topic.</p>
+        <textarea id="csvInput" placeholder="Word,IPA,MeaningVN,MeaningEN,..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button onclick="importCSV()">Import</button>
+          <button class="secondary" onclick="loadSample()">Dán mẫu Bedroom</button>
+        </div>
+      </section>
+
+      <section id="page-graph" class="card hidden">
+        <h3 class="section-title">Mạng lưới từ liên quan</h3>
+        <div id="graphBox"></div>
+      </section>
+
+      <section id="page-trash" class="card hidden">
+        <h3 class="section-title">Thùng rác / Lịch sử đã xóa</h3>
+        <p class="muted">Topic và từ bị xóa sẽ nằm ở đây để bạn khôi phục.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <button class="secondary" onclick="restoreAllTrash()">Khôi phục tất cả</button>
+          <button class="danger" onclick="emptyTrash()">Xóa vĩnh viễn thùng rác</button>
+        </div>
+        <h4>Topic đã xóa</h4>
+        <div class="list"><table><thead><tr><th>Topic</th><th>Số từ</th><th>Ngày xóa</th><th></th></tr></thead><tbody id="trashTopicRows"></tbody></table></div>
+        <h4 style="margin-top:18px">Từ vựng đã xóa riêng lẻ</h4>
+        <div class="list"><table><thead><tr><th>Word</th><th>Meaning</th><th>Topic cũ</th><th>Ngày xóa</th><th></th></tr></thead><tbody id="trashWordRows"></tbody></table></div>
+      </section>
+
+      <section id="page-settings" class="card hidden">
+        <h3 class="section-title">⚙️ Cài đặt</h3>
+        <p class="muted">Chỉnh giọng đọc mà không ảnh hưởng dữ liệu học.</p>
+        <h4>Audio / Voice</h4>
+        <div class="voice-panel">
+          <label>Giọng đọc<select id="voiceSelect" onchange="saveVoiceSettings()"></select></label>
+          <label>Tốc độ<input id="voiceRate" type="number" min="0.5" max="1.5" step="0.05" value="0.85" onchange="saveVoiceSettings()"></label>
+          <label>Cao độ<input id="voicePitch" type="number" min="0.5" max="1.5" step="0.05" value="1" onchange="saveVoiceSettings()"></label>
+          <button class="ghost" onclick="testVoice()">Test</button>
+        </div>
+      
+        <h4>Mở trên điện thoại</h4>
+        <p class="muted">iPhone: mở file bằng Safari hoặc Chrome. Muốn dùng như app: Share → Add to Home Screen.</p>
+        <p class="muted">Android: mở bằng Chrome. Muốn dùng như app: ⋮ → Add to Home screen.</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="editModalBg" class="modal-bg" onclick="if(event.target.id==='editModalBg') closeStudyEditModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 class="section-title" style="margin:0">✏️ Sửa từ vựng</h3>
+        <div class="muted">Chỉnh nhanh ngay trong lúc học</div>
+      </div>
+      <button class="icon-btn" onclick="closeStudyEditModal()">✕</button>
+    </div>
+    <div class="modal-grid">
+      <label>Word<input id="edit_Word"></label>
+      <label>IPA<input id="edit_IPA"></label>
+      <label>MeaningVN<input id="edit_MeaningVN"></label>
+      <label>MeaningEN<input id="edit_MeaningEN"></label>
+      <label>Topic<input id="edit_Topic" list="topicDatalist"></label>
+      <label>CEFR<input id="edit_CEFR"></label>
+      <label class="wide">ClozeExample<input id="edit_ClozeExample"></label>
+      <label class="wide">FullSentence<input id="edit_FullSentence"></label>
+      <label class="wide">SentenceVN<input id="edit_SentenceVN"></label>
+      <label class="wide">Collocations<input id="edit_Collocations"></label>
+      <label class="wide">RelatedWords<input id="edit_RelatedWords"></label>
+      <label>WordAudio<input id="edit_WordAudio"></label>
+      <label>SentenceAudio<input id="edit_SentenceAudio"></label>
+    </div>
+    <datalist id="topicDatalist"></datalist>
+    <div class="modal-actions">
+      <button class="ghost" onclick="testEditWordAudio()">🔊 Test Word</button>
+      <button class="ghost" onclick="testEditSentenceAudio()">🔊 Test Sentence</button>
+      <button class="secondary" onclick="duplicateCurrentStudyWord()">📋 Duplicate</button>
+      <button class="danger" onclick="deleteCurrentStudyWord()">🗑 Trash</button>
+      <button onclick="saveStudyEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIELDS = ["Word","IPA","MeaningVN","MeaningEN","PartOfSpeech","CEFR","Frequency","Topic","ClozeExample","FullSentence","SentenceVN","Collocations","Phrases","RelatedWords","Synonyms","Antonyms","ConfusingWords","WordFamily","ImageKeyword","Emoji","AIHint","AIStory","AIQuestion","PersonalExample","ReviewCount","EaseFactor","Interval","NextReview","WordAudio","SentenceAudio","Tags"];
+let db = JSON.parse(localStorage.getItem("vocabSRSPro") || '{"words":[],"currentTopic":"All","settings":{"autoAudio":true},"trash":{"words":[],"topics":[]}}');
+if(!db.settings) db.settings={autoAudio:true};
+if(typeof db.settings.randomStudy === "undefined") db.settings.randomStudy = false;
+if(typeof db.settings.voiceName === "undefined") db.settings.voiceName = "";
+if(typeof db.settings.voiceRate === "undefined") db.settings.voiceRate = 0.85;
+if(typeof db.settings.voicePitch === "undefined") db.settings.voicePitch = 1;
+if(!db.trash) db.trash={words:[],topics:[]};
+if(!db.trash.words) db.trash.words=[];
+if(!db.trash.topics) db.trash.topics=[];
+let currentCard = 0, flipped = false, editingId = null, lastAutoKey = "", answerChecked = false, answerStatus = "", hintLevel = 0, selectedWordIds = new Set(), moveTopicList = [], memoryFilter = "all", studyQueue = [], studyQueueKey = "";
+
+function today(){return new Date().toISOString().slice(0,10)}
+function save(){localStorage.setItem("vocabSRSPro",JSON.stringify(db));renderAll()}
+function repairDatabase(){
+  let fixed=0, missingFull=0;
+  if(!db.trash) db.trash={words:[],topics:[]};
+  if(!db.trash.words) db.trash.words=[];
+  if(!db.trash.topics) db.trash.topics=[];
+
+  db.words.forEach(w=>{
+    if(!w.id){ w.id=uid(); fixed++; }
+    if(!w.Topic){ w.Topic="General"; fixed++; }
+    if(!w.ReviewCount && w.ReviewCount!==0){ w.ReviewCount=0; fixed++; }
+    if(!w.EaseFactor){ w.EaseFactor=2.5; fixed++; }
+    if(!w.Interval){ w.Interval=1; fixed++; }
+    if(!w.NextReview){ w.NextReview=today(); fixed++; }
+    if(typeof w.NeverForget === "undefined"){ w.NeverForget=false; }
+    if(!w.TotalReviews){ w.TotalReviews=0; }
+
+    // Chuẩn hóa audio:
+    // Mặt trước luôn đọc FullSentence bằng code, không phụ thuộc SentenceAudio.
+    // Mặt sau đọc Word 2 lần + FullSentence.
+    if(!w.WordAudio && w.Word){ w.WordAudio=w.Word; fixed++; }
+    // WordAudio bị sai: nếu chứa nguyên câu dài thì sửa về Word.
+    if(w.WordAudio && w.Word && String(w.WordAudio).trim().split(/\s+/).length > 4){
+      w.WordAudio = w.Word;
+      fixed++;
+    }
+
+    if(!w.FullSentence){
+      missingFull++;
+      // Nếu thiếu FullSentence, dùng SentenceAudio tạm thời nếu có.
+      if(w.SentenceAudio){ w.FullSentence=w.SentenceAudio; fixed++; }
+    }
+
+    // Để tránh dữ liệu cũ đọc cloze sai, nếu SentenceAudio đang chứa câu có ___ thì đổi sang FullSentence.
+    if(w.FullSentence && (!w.SentenceAudio || /_{2,}|blank|cloze/i.test(w.SentenceAudio))){
+      w.SentenceAudio=w.FullSentence;
+      fixed++;
+    }
+  });
+
+  localStorage.setItem("vocabSRSPro",JSON.stringify(db));
+  renderAll();
+  toast(`Repair xong: sửa ${fixed} mục. ${missingFull} từ thiếu FullSentence.`);
+}
+function toast(msg){let t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function norm(s){return String(s||"").trim().toLowerCase()}
+function jsstr(s){return String(s??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\n/g," ")}
+
+function saveAudioSetting(){
+  db.settings.autoAudio = document.getElementById("autoAudio").checked;
+  localStorage.setItem("vocabSRSPro",JSON.stringify(db));
+}
+function saveRandomSetting(){
+  db.settings.randomStudy = document.getElementById("randomStudy").checked;
+  studyQueueKey = "";
+  currentCard = 0;
+  flipped = false;
+  answerChecked = false;
+  answerStatus = "";
+  hintLevel = 0;
+  localStorage.setItem("vocabSRSPro",JSON.stringify(db));
+  renderStudy();
+}
+function autoAudioOn(){return document.getElementById("autoAudio")?.checked}
+
+function showPage(name,btn){
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById("page-"+name).classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  if(name==="graph") renderGraph();
+  if(name==="study") setTimeout(autoSpeakCurrent, 250);
+}
+
+function topics(){
+  const set = new Set(db.words.map(w=>w.Topic||"No Topic"));
+  return ["All",...Array.from(set).sort()];
+}
+function selectedWords(){
+  return db.currentTopic==="All" ? db.words : db.words.filter(w=>(w.Topic||"No Topic")===db.currentTopic);
+}
+function due(w){return !w.NextReview || w.NextReview <= today()}
+function wasStudied(w){
+  // Chỉ xem là đã học khi người dùng thật sự bấm Again/Hard/Good/Easy.
+  return Boolean(w.LastReviewedAt) || Number(w.TotalReviews || 0) > 0 || Number(w.CorrectCount || 0) > 0 || Number(w.WrongCount || 0) > 0;
+}
+function memoryLevel(w){
+  if(!wasStudied(w)) return {level:0,label:"Chưa học",cls:"level-new"};
+  if(w.NeverForget === true) return {level:5,label:"Nhớ sâu",cls:"level-deep"};
+  const count = Number(w.ReviewCount || 0);
+  const interval = Number(w.Interval || 1);
+  if(count <= 1 || interval < 3) return {level:1,label:"Cấp 1",cls:""};
+  if(count === 2 || interval < 7) return {level:2,label:"Cấp 2",cls:""};
+  if(count === 3 || interval < 14) return {level:3,label:"Cấp 3",cls:""};
+  if(count === 4 || interval < 30) return {level:4,label:"Cấp 4",cls:""};
+  return {level:5,label:"Nhớ sâu",cls:"level-deep"};
+}
+function wordsByMemoryFilter(filter){
+  let arr = selectedWords();
+  if(filter === "studied") return arr.filter(w=>wasStudied(w));
+  if(filter === "due") return arr.filter(due);
+  if(filter === "known") return arr.filter(w=>memoryLevel(w).level >= 3 && memoryLevel(w).level < 5);
+  if(filter === "deep") return arr.filter(w=>memoryLevel(w).level >= 5);
+  if(filter === "new") return arr.filter(w=>memoryLevel(w).level === 0);
+  if(/^level[1-5]$/.test(filter)){
+    const lv = Number(filter.replace("level",""));
+    return arr.filter(w=>memoryLevel(w).level === lv);
+  }
+  return arr;
+}
+function setMemoryFilter(filter){
+  memoryFilter = filter;
+  showPage('words', document.querySelectorAll('.tab')[1]);
+  renderAll();
+}
+function renderMemoryLevels(){
+  const box=document.getElementById("memoryLevelList");
+  if(!box) return;
+  const arr=selectedWords();
+  const counts={
+    new: arr.filter(w=>memoryLevel(w).level===0).length,
+    level1: arr.filter(w=>memoryLevel(w).level===1).length,
+    level2: arr.filter(w=>memoryLevel(w).level===2).length,
+    level3: arr.filter(w=>memoryLevel(w).level===3).length,
+    level4: arr.filter(w=>memoryLevel(w).level===4).length,
+    deep: arr.filter(w=>memoryLevel(w).level===5).length
+  };
+  const items=[
+    ["new","Chưa học",counts.new],
+    ["level1","Cấp 1",counts.level1],
+    ["level2","Cấp 2",counts.level2],
+    ["level3","Cấp 3",counts.level3],
+    ["level4","Cấp 4",counts.level4],
+    ["deep","Nhớ sâu",counts.deep]
+  ];
+  box.innerHTML=items.map(([key,label,count])=>`<div class="topic ${memoryFilter===key?'active':''}" onclick="setMemoryFilter('${key}')">
+    <div><b>${label}</b><br><small>${count} từ</small></div><span>›</span></div>`).join("");
+}
+function renderStats(){
+  const total = db.words.length;
+  const studied = db.words.filter(w=>wasStudied(w)).length;
+  const dueCount = db.words.filter(due).length;
+  const deep = db.words.filter(w=>memoryLevel(w).level >= 5).length;
+  const known = db.words.filter(w=>memoryLevel(w).level >= 3 && memoryLevel(w).level < 5).length;
+
+  totalWords.textContent = total;
+  if(document.getElementById("studiedWords")) studiedWords.textContent = studied;
+  dueWords.textContent = dueCount;
+  if(document.getElementById("deepWords")) deepWords.textContent = deep;
+  knownWords.textContent = known;
+  topicCount.textContent = topics().length - 1;
+  renderMemoryLevels();
+}
+function renderTopics(){
+  const list = topics();
+  topicList.innerHTML = list.map((t, i)=>{
+    const count = t==="All" ? db.words.length : db.words.filter(w=>(w.Topic||"No Topic")===t).length;
+    return `<div class="topic ${db.currentTopic===t?'active':''}" data-topic-index="${i}">
+      <div><b>${esc(t)}</b><br><small>${count} từ</small></div><span>›</span>
+    </div>`;
+  }).join("");
+
+  topicList.querySelectorAll(".topic").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const idx = Number(el.getAttribute("data-topic-index"));
+      const topicName = list[idx];
+      db.currentTopic = topicName;
+      currentCard = 0;
+      flipped = false;
+      answerChecked = false;
+      answerStatus = "";
+      hintLevel = 0;
+      lastAutoKey = "";
+      studyQueueKey = "";
+      memoryFilter = "all";
+      save();
+    });
+  });
+}
+function createTopic(){
+  const name = prompt("Tên topic mới:");
+  if(!name) return;
+  db.currentTopic=name.trim();
+  save(); toast("Đã tạo topic. Hãy thêm từ vào topic này.");
+}
+function deleteCurrentTopic(){
+  if(db.currentTopic==="All") return toast("Hãy chọn một topic cụ thể.");
+  const topicName=db.currentTopic;
+  const words=db.words.filter(w=>(w.Topic||"No Topic")===topicName);
+  if(!words.length) return toast("Topic này không có từ.");
+  if(!confirm("Chuyển topic vào thùng rác: "+topicName+" ?")) return;
+  db.trash.topics.push({
+    id:uid(),
+    name:topicName,
+    deletedAt:new Date().toLocaleString(),
+    words:words.map(w=>({...w}))
+  });
+  db.words=db.words.filter(w=>(w.Topic||"No Topic")!==topicName);
+  db.currentTopic="All";
+  selectedWordIds.clear();
+  save();
+  toast("Đã chuyển topic vào thùng rác.");
+}
+
+function pickVoice(){
+  const voices=speechSynthesis.getVoices();
+  const selected = db.settings?.voiceName || "";
+  if(selected){
+    const found = voices.find(v=>v.name === selected);
+    if(found) return found;
+  }
+  return voices.find(v=>/Google US English/i.test(v.name))
+      || voices.find(v=>/Microsoft (Aria|Jenny|Guy)/i.test(v.name))
+      || voices.find(v=>/Samantha/i.test(v.name))
+      || voices.find(v=>/English|US/i.test(v.name))
+      || null;
+}
+
+function speakOne(text){
+  return new Promise(resolve=>{
+    text=String(text||"").trim();
+    if(!text){ resolve(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = Number(db.settings?.voiceRate || 0.85);
+    u.pitch = Number(db.settings?.voicePitch || 1);
+    const v = pickVoice();
+    if(v) u.voice = v;
+    u.onend = resolve;
+    u.onerror = resolve;
+    speechSynthesis.speak(u);
+  });
+}
+
+async function speakQueue(items){
+  speechSynthesis.cancel();
+  for(const item of items){
+    if(typeof item === "number") await new Promise(r=>setTimeout(r,item));
+    else await speakOne(item);
+  }
+}
+function wordAudioText(w){
+  if(!w) return "";
+  const audio = String(w.WordAudio || "").trim();
+  const word = String(w.Word || "").trim();
+  // Nếu WordAudio bị trống hoặc vô tình chứa nguyên câu, quay về Word để tránh đọc sai.
+  if(!audio) return word;
+  if(audio.split(/\s+/).length > 4 && word) return word;
+  return audio;
+}
+function speakWord(w){
+  if(!w) return;
+  speakQueue([wordAudioText(w)]);
+}
+
+function speakWordTwice(w){
+  if(!w) return;
+  speakQueue([w.WordAudio || w.Word]);
+}
+
+function speakFrontSentence(w){ if(w) speakQueue([frontSentenceText(w)]); }
+function speakBackSentence(w){ if(w) speakQueue([backSentenceText(w)]); }
+function speakCurrentSentence(){
+  const w=getCurrentWord();
+  if(!w) return;
+  flipped ? speakBackSentence(w) : speakFrontSentence(w);
+}
+function speakFrontFullSentence(w){
+  if(!w) return;
+  speakQueue([w.FullSentence || ""]);
+}
+
+function speakWordAndSentence(w){
+  if(!w) return;
+  const word = wordAudioText(w);
+  const sentence = w.FullSentence || "";
+  speakQueue([word, 700, sentence]);
+}
+
+function autoSpeakWordAndSentence(w){ if(autoAudioOn()) speakWordAndSentence(w); }
+function autoSpeakFrontSentence(w){ if(autoAudioOn()) speakFrontSentence(w); }
+function getCurrentWord(){
+  const arr=getStudyPool();
+  if(!arr.length) return null;
+  if(currentCard>=arr.length) currentCard=0;
+  return arr[currentCard];
+}
+function autoSpeakCurrent(){
+  const w=getCurrentWord();
+  if(!w || flipped) return;
+  const key=(w.id||w.Word)+"|frontFullSentenceOnce|"+currentCard;
+  if(key===lastAutoKey) return;
+  lastAutoKey=key;
+  if(autoAudioOn()) speakQueue([w.FullSentence || ""]);
+}
+
+function dateValue(s){
+  const t = Date.parse(s || "");
+  return Number.isFinite(t) ? t : 0;
+}
+function studyPriority(w){
+  const isDue = due(w);
+  const isNew = !wasStudied(w);
+  if(isDue && !isNew) return 0;
+  if(isNew) return 1;
+  return 2;
+}
+function shuffleArray(list){
+  const a=list.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function sortForStudy(arr){
+  const sorted = arr.slice().sort((a,b)=>{
+    const pa=studyPriority(a), pb=studyPriority(b);
+    if(pa!==pb) return pa-pb;
+    if(pa===0) return dateValue(a.NextReview)-dateValue(b.NextReview);
+    if(pa===1) return String(a.Word||"").localeCompare(String(b.Word||""));
+    return dateValue(a.NextReview)-dateValue(b.NextReview);
+  });
+
+  if(!db.settings?.randomStudy) return sorted;
+
+  // Random nhưng vẫn giữ ưu tiên SRS: nhóm tới hạn trước, rồi từ mới, rồi chưa tới hạn.
+  const dueGroup = sorted.filter(w=>studyPriority(w)===0);
+  const newGroup = sorted.filter(w=>studyPriority(w)===1);
+  const laterGroup = sorted.filter(w=>studyPriority(w)===2);
+  return [...shuffleArray(dueGroup), ...shuffleArray(newGroup), ...shuffleArray(laterGroup)];
+}
+function candidateSignature(arr){
+  // Stable signature: never depends on shuffled order.
+  return arr.map(w=>w.id).sort().join("|");
+}
+function buildStudyQueue(arr){
+  const key = candidateSignature(arr)
+    + "::" + studyMode.value
+    + "::" + db.currentTopic
+    + "::" + norm(studySearch.value)
+    + "::random=" + (db.settings?.randomStudy ? "1" : "0");
+
+  const map = new Map(arr.map(w=>[w.id,w]));
+
+  if(key !== studyQueueKey){
+    studyQueueKey = key;
+    studyQueue = sortForStudy(arr).map(w=>w.id);
+    currentCard = 0;
+  }
+
+  studyQueue = studyQueue.filter(id=>map.has(id));
+  return studyQueue.map(id=>map.get(id)).filter(Boolean);
+}
+function getStudyPool(){
+  let q=norm(studySearch.value);
+  let mode=studyMode.value;
+  let arr=selectedWords();
+
+  if(mode==="due"){
+    arr=arr.filter(w=>due(w) || !wasStudied(w));
+  }
+  if(mode==="new"){
+    arr=arr.filter(w=>!wasStudied(w));
+  }
+  if(mode==="studied"){
+    arr=arr.filter(w=>wasStudied(w));
+  }
+  if(q) arr=arr.filter(w=>norm(w.Word+" "+w.MeaningVN+" "+w.Topic+" "+w.FullSentence).includes(q));
+
+  return buildStudyQueue(arr);
+}
+function flipCard(){
+  flipped=!flipped;
+  renderStudy();
+  if(flipped){
+    const w=getCurrentWord();
+    if(w) setTimeout(()=>autoSpeakWordAndSentence(w), 180);
+  } else {
+    setTimeout(autoSpeakCurrent, 180);
+  }
+}
+
+function cleanAnswer(s){
+  return norm(String(s||"").replace(/[.,!?;:'"]/g,"").replace(/\s+/g," "));
+}
+function levenshtein(a,b){
+  a=cleanAnswer(a); b=cleanAnswer(b);
+  const dp=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+  for(let i=0;i<=a.length;i++) dp[i][0]=i;
+  for(let j=0;j<=b.length;j++) dp[0][j]=j;
+  for(let i=1;i<=a.length;i++){
+    for(let j=1;j<=b.length;j++){
+      dp[i][j]=Math.min(
+        dp[i-1][j]+1,
+        dp[i][j-1]+1,
+        dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1)
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+function makeHint(word, level){
+  word=String(word||"");
+  if(!word) return "";
+  let keep=Math.min(word.length, Math.max(1, level));
+  return word.split("").map((ch,i)=>{
+    if(ch===" " || ch==="-") return ch;
+    return i<keep ? ch : "_";
+  }).join(" ");
+}
+function checkTypedAnswer(){
+  const w=getCurrentWord(); if(!w) return;
+  const input=document.getElementById("typedAnswer")?.value || "";
+  const ans=w.Word || "";
+  const d=levenshtein(input, ans);
+  if(cleanAnswer(input)===cleanAnswer(ans)){
+    answerStatus="good";
+    answerChecked=true;
+    flipped=true;
+    renderStudy();
+    setTimeout(()=>autoSpeakWordAndSentence(w), 150);
+    return;
+  }
+  if(d<=1 && ans.length>=4){
+    answerStatus="near";
+  } else {
+    answerStatus="bad";
+  }
+  answerChecked=true;
+  flipped=true;
+  renderStudy();
+  setTimeout(()=>autoSpeakWordAndSentence(w), 150);
+}
+function showMoreHint(){
+  const w=getCurrentWord(); if(!w) return;
+  hintLevel=Math.min(String(w.Word||"").length, hintLevel+1);
+  const el=document.getElementById("typeHint");
+  if(el) el.textContent="Hint: " + makeHint(w.Word, hintLevel);
+}
+
+
+let studyEditId = null;
+const STUDY_EDIT_FIELDS = ["Word","IPA","MeaningVN","MeaningEN","Topic","CEFR","ClozeExample","FullSentence","SentenceVN","Collocations","RelatedWords","WordAudio","SentenceAudio"];
+
+function openStudyEditModal(){
+  const w=getCurrentWord();
+  if(!w) return;
+  studyEditId=w.id;
+  const dl=document.getElementById("topicDatalist");
+  if(dl) dl.innerHTML=topics().filter(t=>t!=="All").map(t=>`<option value="${esc(t)}"></option>`).join("");
+  STUDY_EDIT_FIELDS.forEach(f=>{
+    const el=document.getElementById("edit_"+f);
+    if(el) el.value=w[f]||"";
+  });
+  document.getElementById("editModalBg")?.classList.add("show");
+  setTimeout(()=>document.getElementById("edit_Word")?.focus(),50);
+}
+function closeStudyEditModal(){
+  document.getElementById("editModalBg")?.classList.remove("show");
+  studyEditId=null;
+}
+function saveStudyEdit(){
+  const w=db.words.find(x=>x.id===studyEditId);
+  if(!w) return toast("Không tìm thấy từ cần sửa.");
+  STUDY_EDIT_FIELDS.forEach(f=>{
+    const el=document.getElementById("edit_"+f);
+    if(el) w[f]=el.value.trim();
+  });
+  if(!w.Word) return toast("Word không được để trống.");
+  if(!w.Topic) w.Topic="General";
+  w.WordAudio ||= w.Word;
+  if(w.FullSentence && (!w.SentenceAudio || /_{2,}|blank|cloze/i.test(w.SentenceAudio))) w.SentenceAudio = w.FullSentence;
+  closeStudyEditModal();
+  save();
+  toast("Đã lưu chỉnh sửa.");
+}
+function testEditWordAudio(){
+  const w = db.words.find(x=>x.id===studyEditId);
+  const typed = document.getElementById("edit_WordAudio")?.value || document.getElementById("edit_Word")?.value || "";
+  if(w){
+    const temp = {...w, WordAudio: typed, Word: document.getElementById("edit_Word")?.value || w.Word};
+    speakQueue([wordAudioText(temp)]);
+  } else {
+    speakQueue([typed]);
+  }
+}
+
+function testEditSentenceAudio(){
+  const text=document.getElementById("edit_SentenceAudio")?.value || document.getElementById("edit_FullSentence")?.value;
+  if(typeof speakQueue==="function") speakQueue([text]);
+  else if(typeof speak==="function") speak(text);
+}
+function duplicateCurrentStudyWord(){
+  const w=db.words.find(x=>x.id===studyEditId) || getCurrentWord();
+  if(!w) return;
+  const copy={...w,id:uid(),Word:(w.Word||"")+" copy",ReviewCount:0,Interval:1,NextReview:today()};
+  db.words.push(copy);
+  closeStudyEditModal();
+  save();
+  toast("Đã nhân bản từ.");
+}
+function deleteCurrentStudyWord(){
+  const w=db.words.find(x=>x.id===studyEditId) || getCurrentWord();
+  if(!w) return;
+  if(!confirm("Chuyển từ này vào thùng rác?")) return;
+  if(!db.trash) db.trash={words:[],topics:[]};
+  if(!db.trash.words) db.trash.words=[];
+  db.trash.words.push({...w,deletedAt:new Date().toLocaleString()});
+  db.words=db.words.filter(x=>x.id!==w.id);
+  selectedWordIds?.delete?.(w.id);
+  closeStudyEditModal();
+  currentCard=Math.max(0,currentCard-1);
+  flipped=false;
+  answerChecked=false;
+  save();
+  toast("Đã chuyển từ vào thùng rác.");
+}
+
+function renderStudy(){
+  const arr=getStudyPool();
+  if(!arr.length){flashWrap.innerHTML=`<div class="empty">Không có từ phù hợp trong chế độ này. Bạn có thể chọn “Tất cả từ”.</div>`;return}
+  if(currentCard>=arr.length) currentCard=0;
+  const w=arr[currentCard];
+  flashWrap.innerHTML=`
+    <div style="width:100%">
+    <div class="study-card-area">
+    <div class="flashcard" onclick="flipCard()">
+      <div>
+        <div class="card-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn" title="Sửa từ này" onclick="openStudyEditModal()">✏️</button>
+        </div>
+        <span class="badge">${esc(w.Topic||"No Topic")}</span>
+        <span class="badge">${esc(w.CEFR||"")}</span>
+        <span class="badge">${esc(w.Frequency||"")}</span>
+        <span class="badge">${memoryLevel(w).label}</span>
+        ${flipped ? `
+          <div class="sentence-line"><div class="word">${esc(w.Emoji||"")} ${esc(w.Word)}</div><button class="speaker" title="Nghe từ" onclick="event.stopPropagation(); speakWordTwice(getCurrentWord())">🔊</button></div>
+          ${answerChecked ? `<div class="answer-result ${answerStatus}">
+            ${answerStatus==="good" ? "✅ Chính xác!" : answerStatus==="near" ? "⚠️ Gần đúng!" : "❌ Chưa đúng!"}
+            ${document.getElementById("typedAnswer")?.value ? `<br><span> Bạn nhập: ${esc(document.getElementById("typedAnswer").value)}</span>` : ""}
+          </div>` : ""}
+          <div class="ipa">${esc(w.IPA||"")}</div>
+          <div class="meaning">${esc(w.MeaningVN||"")}</div>
+          <div class="vn">${esc(w.MeaningEN||"")}</div>
+          <div class="sentence-line">
+            <div class="sentence">${esc(w.FullSentence||"")}</div>
+            <button class="speaker" title="Nghe câu" onclick="event.stopPropagation(); speakCurrentSentence()">🔊</button>
+          </div>
+          <div class="vn">${esc(w.SentenceVN||"")}</div>
+          <div><span class="badge">Usage</span> ${esc(w.PartOfSpeech||"")} ${esc(w.Usage||"")}</div>
+          <div><span class="badge">Collocations</span> ${esc(w.Collocations||"")}</div>
+          <div><span class="badge">Phrases</span> ${esc(w.Phrases||"")}</div>
+          <div><span class="badge">Related</span> ${esc(w.RelatedWords||"")}</div>
+          <div><span class="badge">Synonyms</span> ${esc(w.Synonyms||"")}</div>
+          <div><span class="badge">Antonyms</span> ${esc(w.Antonyms||"")}</div>
+          <div><span class="badge">Word Family</span> ${esc(w.WordFamily||"")}</div>
+          <div><span class="badge">AI Hint</span> ${esc(w.AIHint||"")}</div>
+          <div><span class="badge">Topic</span> ${esc(w.Topic||"")}</div>
+        ` : `
+          <div class="ipa" style="font-size:26px;font-weight:800">${esc(w.IPA||"")}</div>
+          <div class="meaning">${esc(w.MeaningVN||w.Meaning||"")}</div>
+          <div class="word-speaker" onclick="event.stopPropagation()">
+            <button class="speaker" title="Nghe từ" onclick="speakWord(getCurrentWord())">🔊</button>
+            <span class="muted">Word Audio</span>
+          </div>
+          <div class="sentence-line">
+            <div class="sentence">${esc(w.ClozeExample||"")}</div>
+            <button class="speaker" title="Nghe câu" onclick="event.stopPropagation(); speakCurrentSentence()">🔊</button>
+          </div>
+          <div class="answer-box" onclick="event.stopPropagation()">
+            <div class="answer-row">
+              <input id="typedAnswer" placeholder="Gõ từ tiếng Anh..." autocomplete="off" onkeydown="if(event.key==='Enter') checkTypedAnswer()">
+              <button onclick="checkTypedAnswer()">Kiểm tra</button>
+              <button class="ghost" onclick="showMoreHint()">Hint</button>
+            </div>
+            <div id="typeHint" class="hint">${hintLevel>0 ? "Hint: " + esc(makeHint(w.Word,hintLevel)) : "Gõ đáp án rồi nhấn Enter."}</div>
+          </div>
+`}
+      </div>
+      <div class="muted">Review: ${esc(w.ReviewCount||0)} · Interval: ${esc(w.Interval||1)} ngày · Next: ${esc(w.NextReview||today())}</div>
+    </div>
+    </div>
+    <div class="controls srs-fixed" onclick="event.stopPropagation()">
+      <button type="button" class="danger" onclick="event.stopPropagation(); gradeCard(0)">Again</button>
+      <button type="button" class="warn" onclick="event.stopPropagation(); gradeCard(1)">Hard</button>
+      <button type="button" class="secondary" onclick="event.stopPropagation(); gradeCard(2)">Good</button>
+      <button type="button" class="ok" onclick="event.stopPropagation(); gradeCard(3)">Easy</button>
+    </div></div>`;
+  if(!flipped){ setTimeout(autoSpeakCurrent, 250); setTimeout(()=>document.getElementById('typedAnswer')?.focus(),80); }
+}
+function gradeCard(score){
+  score = Number(score);
+  const arr = getStudyPool();
+  if(!arr.length) return;
+  if(currentCard >= arr.length) currentCard = 0;
+  const w = arr[currentCard];
+  if(!w) return;
+
+  let interval = Number(w.Interval || 1);
+  let count = Number(w.ReviewCount || 0);
+
+  // SRS theo yêu cầu:
+  // Again: quay lại bước học mới nhất → ôn lại sau 1 ngày, reset cấp nhớ.
+  // Hard: interval x 1.2
+  // Good: interval x 2.5
+  // Easy: chuyển sang mốc dài hơn, tối thiểu 4 ngày, và đánh dấu không bao giờ quên.
+  if(score === 0){
+    interval = 1;
+    count = 0;
+    w.NeverForget = false;
+  } else if(score === 1){
+    interval = Math.max(1, Math.ceil(interval * 1.2));
+    count += 1;
+  } else if(score === 2){
+    interval = Math.max(1, Math.ceil(interval * 2.5));
+    count += 1;
+  } else if(score === 3){
+    interval = Math.max(4, Math.ceil(interval * 4));
+    count += 1;
+    w.NeverForget = true;
+  }
+
+  const d = new Date();
+  d.setDate(d.getDate() + interval);
+
+  w.EaseFactor = score === 1 ? 1.2 : score === 2 ? 2.5 : score === 3 ? 4 : 1;
+  w.Interval = interval;
+  w.ReviewCount = count;
+  w.NextReview = d.toISOString().slice(0,10);
+  w.LastReviewedAt = new Date().toISOString();
+  w.TotalReviews = Number(w.TotalReviews || 0) + 1;
+
+  if(score === 0){
+    w.WrongCount = Number(w.WrongCount || 0) + 1;
+  } else {
+    w.CorrectCount = Number(w.CorrectCount || 0) + 1;
+  }
+
+  flipped = false;
+  answerChecked = false;
+  answerStatus = "";
+  hintLevel = 0;
+  lastAutoKey = "";
+
+  studyQueue = studyQueue.filter(id => id !== w.id);
+  if(currentCard >= studyQueue.length) currentCard = 0;
+
+  localStorage.setItem("vocabSRSPro", JSON.stringify(db));
+  renderAll();
+}
+function nextCard(){
+  currentCard++;
+  flipped=false;
+  answerChecked=false;
+  answerStatus="";
+  hintLevel=0;
+  lastAutoKey="";
+  renderStudy();
+}
+function prevCard(){
+  currentCard=Math.max(0,currentCard-1);
+  flipped=false;
+  answerChecked=false;
+  answerStatus="";
+  hintLevel=0;
+  lastAutoKey="";
+  renderStudy();
+}
+function toggleFullscreen(){document.body.classList.toggle("fullscreen"); setTimeout(autoSpeakCurrent, 200)}
+
+
+function getVisibleWordsForList(){
+  let q=norm(wordSearch.value), level=levelFilter.value;
+  let arr=wordsByMemoryFilter(memoryFilter);
+  if(level) arr=arr.filter(w=>w.CEFR===level);
+  if(q) arr=arr.filter(w=>norm(Object.values(w).join(" ")).includes(q));
+  return arr;
+}
+function renderMoveTopics(){
+  const sel=document.getElementById("moveTopicSelect");
+  if(!sel) return;
+  const current=sel.value;
+  moveTopicList=topics().filter(t=>t!=="All");
+  sel.innerHTML=moveTopicList.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join("") + `<option value="__new__">+ Tạo topic mới...</option>`;
+  if(current && [...sel.options].some(o=>o.value===current)) sel.value=current;
+}
+function updateSelectedCount(){
+  const el=document.getElementById("selectedCount");
+  if(el) el.textContent=`Đã chọn ${selectedWordIds.size} từ`;
+}
+function toggleWordSelect(id, checked){
+  if(checked) selectedWordIds.add(id);
+  else selectedWordIds.delete(id);
+  updateSelectedCount();
+}
+function toggleSelectAllVisible(){
+  const arr=getVisibleWordsForList();
+  const allSelected=arr.length && arr.every(w=>selectedWordIds.has(w.id));
+  arr.forEach(w=> allSelected ? selectedWordIds.delete(w.id) : selectedWordIds.add(w.id));
+  renderWords();
+}
+function moveSelectedWords(){
+  if(selectedWordIds.size===0) return toast("Bạn chưa chọn từ nào.");
+  let targetValue=document.getElementById("moveTopicSelect")?.value;
+  let target="";
+  if(targetValue==="__new__"){
+    target=prompt("Nhập tên topic mới:");
+    if(!target) return;
+    target=target.trim();
+  } else {
+    target=moveTopicList[Number(targetValue)] || "";
+  }
+  if(!target) return toast("Chưa chọn topic.");
+  let count=0;
+  db.words.forEach(w=>{
+    if(selectedWordIds.has(w.id)){
+      w.Topic=target;
+      count++;
+    }
+  });
+  selectedWordIds.clear();
+  db.currentTopic=target;
+  save();
+  toast(`Đã chuyển ${count} từ sang topic "${target}".`);
+}
+function moveOneWord(id){
+  let target=prompt("Chuyển từ này sang topic nào?");
+  if(!target) return;
+  const w=db.words.find(x=>x.id===id);
+  if(!w) return;
+  w.Topic=target.trim();
+  save();
+  toast("Đã chuyển topic.");
+}
+
+function renderWords(){
+  renderMoveTopics();
+  const filterNames={all:"Tất cả từ",studied:"Đã học",due:"Cần ôn hôm nay",known:"Đang nhớ",deep:"Nhớ sâu",new:"Chưa học",level1:"Cấp 1",level2:"Cấp 2",level3:"Cấp 3",level4:"Cấp 4",level5:"Nhớ sâu"};
+  const label=document.getElementById("memoryFilterLabel");
+  if(label) label.innerHTML=`Đang xem: <b>${filterNames[memoryFilter]||"Tất cả từ"}</b> · <button class="ghost" style="padding:6px 10px" onclick="memoryFilter='all';renderWords();renderMemoryLevels()">Hiện tất cả</button>`;
+  let arr=getVisibleWordsForList();
+  wordRows.innerHTML=arr.map(w=>`<tr>
+    <td class="checkcell"><input type="checkbox" style="width:auto" ${selectedWordIds.has(w.id)?'checked':''} onchange="toggleWordSelect('${w.id}', this.checked)"></td>
+    <td><b>${esc(w.Word)}</b><br><span class="muted">${esc(w.IPA||"")}</span></td>
+    <td>${esc(w.MeaningVN||"")}<br><span class="muted">${esc(w.MeaningEN||"")}</span></td>
+    <td><span class="pill">${esc(w.Topic||"")}</span></td>
+    <td>${esc(w.ReviewCount||0)} lần<br><span class="muted">${esc(w.NextReview||"")}</span></td>
+    <td><span class="level-pill ${memoryLevel(w).cls}">${memoryLevel(w).label}</span><br><span class="muted">Interval: ${esc(w.Interval||1)} ngày</span></td>
+    <td>
+      <button class="ghost" onclick="editWord('${w.id}')">Sửa</button>
+      <button class="secondary" onclick="moveOneWord('${w.id}')">Move</button>
+      <button class="danger" onclick="deleteWord('${w.id}')">Xóa</button>
+    </td>
+  </tr>`).join("") || `<tr><td colspan="7" class="empty">Chưa có từ.</td></tr>`;
+  updateSelectedCount();
+}
+function buildForm(){
+  wordForm.innerHTML=FIELDS.map(f=>`<label class="${["ClozeExample","FullSentence","SentenceVN","Collocations","RelatedWords","AIStory","Tags"].includes(f)?'wide':''}">${f}<input id="f_${f}" placeholder="${f}"></label>`).join("");
+}
+function clearForm(){editingId=null; FIELDS.forEach(f=>document.getElementById("f_"+f).value=""); document.getElementById("f_Topic").value=db.currentTopic==="All"?"":db.currentTopic}
+function saveWord(){
+  const w={}; FIELDS.forEach(f=>w[f]=document.getElementById("f_"+f).value.trim());
+  if(!w.Word) return toast("Cần nhập Word.");
+  if(!w.Topic) w.Topic=db.currentTopic==="All"?"General":db.currentTopic;
+  w.WordAudio ||= w.Word;
+  if(w.FullSentence && (!w.SentenceAudio || /_{2,}|blank|cloze/i.test(w.SentenceAudio))) w.SentenceAudio = w.FullSentence;
+  w.ReviewCount ||= 0; w.EaseFactor ||= 2.5; w.Interval ||= 1; w.NextReview ||= today();
+  if(editingId){Object.assign(db.words.find(x=>x.id===editingId),w)}
+  else {w.id=uid(); db.words.push(w)}
+  clearForm(); save(); toast("Đã lưu từ.");
+}
+function editWord(id){
+  const w=db.words.find(x=>x.id===id); if(!w) return;
+  editingId=id; showPage("add",document.querySelectorAll(".tab")[2]);
+  FIELDS.forEach(f=>document.getElementById("f_"+f).value=w[f]||"");
+}
+function deleteWord(id){
+  const w=db.words.find(x=>x.id===id);
+  if(!w) return;
+  if(confirm("Chuyển từ này vào thùng rác?")){
+    db.trash.words.push({...w, deletedAt:new Date().toLocaleString()});
+    selectedWordIds.delete(id);
+    db.words=db.words.filter(x=>x.id!==id);
+    save();
+    toast("Đã chuyển từ vào thùng rác.");
+  }
+}
+
+function parseCSV(text){
+  const rows=[]; let row=[], cur="", quote=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i], n=text[i+1];
+    if(c=='"' && quote && n=='"'){cur+='"';i++}
+    else if(c=='"'){quote=!quote}
+    else if(c=="," && !quote){row.push(cur);cur=""}
+    else if((c=="\n"||c=="\r") && !quote){if(cur||row.length){row.push(cur);rows.push(row);row=[];cur=""} if(c=="\r"&&n=="\n")i++}
+    else cur+=c;
+  }
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+function importCSV(){
+  const rows=parseCSV(csvInput.value.trim()); if(rows.length<2) return toast("CSV chưa hợp lệ.");
+  const header=rows[0].map(h=>h.trim());
+  let added=0, skipped=0;
+  for(const r of rows.slice(1)){
+    const w={id:uid()};
+    header.forEach((h,i)=>w[h]=String(r[i]??"").trim());
+    if(!w.Word){skipped++;continue}
+    if(!w.Topic) w.Topic=db.currentTopic==="All"?"General":db.currentTopic;
+    const exists=db.words.some(x=>norm(x.Word)===norm(w.Word)&&norm(x.Topic)===norm(w.Topic));
+    if(exists){skipped++;continue}
+    w.WordAudio ||= w.Word;
+    if(w.FullSentence && (!w.SentenceAudio || /_{2,}|blank|cloze/i.test(w.SentenceAudio))) w.SentenceAudio = w.FullSentence;
+    w.ReviewCount ||= 0; w.EaseFactor ||= 2.5; w.Interval ||= 1; w.NextReview ||= today();
+    db.words.push(w); added++;
+  }
+  save(); toast(`Đã import ${added} từ. Bỏ qua ${skipped} từ.`);
+}
+function loadSample(){
+  csvInput.value=`Word,IPA,MeaningVN,MeaningEN,PartOfSpeech,CEFR,Frequency,Topic,ClozeExample,FullSentence,SentenceVN,Collocations,Phrases,RelatedWords,Synonyms,Antonyms,ConfusingWords,WordFamily,ImageKeyword,Emoji,AIHint,AIStory,AIQuestion,PersonalExample,ReviewCount,EaseFactor,Interval,NextReview,WordAudio,SentenceAudio,Tags
+bed,/bed/,giường,a piece of furniture for sleeping,n.,A1,VeryHigh,Bedroom,I usually sleep on my ______ at 10 p.m.,I usually sleep on my bed at 10 p.m.,Tôi thường ngủ trên giường lúc 10 giờ tối.,make the bed;go to bed;get into bed,lie in bed,mattress;pillow;blanket;sheet,cot,,bad,bedroom;bedding,bed bedroom furniture,🛏️,You sleep on a bed.,I get into bed and use a pillow and blanket.,What do you sleep on?,,0,2.5,1,${today()},bed,I usually sleep on my bed at 10 p.m.,bedroom;furniture;A1
+pillow,/ˈpɪləʊ/,gối,a soft object for your head when sleeping,n.,A1,VeryHigh,Bedroom,I need a new ______ for my bed.,I need a new pillow for my bed.,Tôi cần một chiếc gối mới cho giường.,soft pillow;comfortable pillow,put your head on a pillow,bed;blanket;pillowcase,cushion,,pillowcase,pillowcase;pillowy,pillow on bed,😴,Your head rests on a pillow.,I put my head on the pillow and sleep.,What do you put your head on?,,0,2.5,1,${today()},pillow,I need a new pillow for my bed.,bedroom;sleep;A1`;
+}
+
+function renderTrash(){
+  const topicRows=document.getElementById("trashTopicRows");
+  const wordRows=document.getElementById("trashWordRows");
+  if(topicRows){
+    topicRows.innerHTML=(db.trash.topics||[]).map(t=>`<tr>
+      <td><b>${esc(t.name)}</b></td>
+      <td>${t.words?.length||0}</td>
+      <td>${esc(t.deletedAt||"")}</td>
+      <td><button class="ok" onclick="restoreTopicFromTrash('${t.id}')">Khôi phục</button>
+      <button class="danger" onclick="deleteTrashTopicForever('${t.id}')">Xóa hẳn</button></td>
+    </tr>`).join("") || `<tr><td colspan="4" class="empty">Chưa có topic đã xóa.</td></tr>`;
+  }
+  if(wordRows){
+    wordRows.innerHTML=(db.trash.words||[]).map(w=>`<tr>
+      <td><b>${esc(w.Word)}</b><br><span class="muted">${esc(w.IPA||"")}</span></td>
+      <td>${esc(w.MeaningVN||w.Meaning||"")}</td>
+      <td>${esc(w.Topic||"")}</td>
+      <td>${esc(w.deletedAt||"")}</td>
+      <td><button class="ok" onclick="restoreWordFromTrash('${w.id}')">Khôi phục</button>
+      <button class="danger" onclick="deleteTrashWordForever('${w.id}')">Xóa hẳn</button></td>
+    </tr>`).join("") || `<tr><td colspan="5" class="empty">Chưa có từ đã xóa riêng lẻ.</td></tr>`;
+  }
+}
+function restoreTopicFromTrash(id){
+  const t=db.trash.topics.find(x=>x.id===id);
+  if(!t) return;
+  const restored=(t.words||[]).map(w=>({...w, Topic:t.name, id:w.id||uid()}));
+  db.words.push(...restored);
+  db.trash.topics=db.trash.topics.filter(x=>x.id!==id);
+  db.currentTopic=t.name;
+  save();
+  renderTrash();
+  toast("Đã khôi phục topic.");
+}
+function restoreWordFromTrash(id){
+  const w=db.trash.words.find(x=>x.id===id);
+  if(!w) return;
+  db.words.push({...w, deletedAt:undefined, id:w.id||uid()});
+  db.trash.words=db.trash.words.filter(x=>x.id!==id);
+  db.currentTopic=w.Topic||"All";
+  save();
+  renderTrash();
+  toast("Đã khôi phục từ.");
+}
+function deleteTrashTopicForever(id){
+  if(!confirm("Xóa vĩnh viễn topic này khỏi thùng rác?")) return;
+  db.trash.topics=db.trash.topics.filter(x=>x.id!==id);
+  save(); renderTrash();
+}
+function deleteTrashWordForever(id){
+  if(!confirm("Xóa vĩnh viễn từ này khỏi thùng rác?")) return;
+  db.trash.words=db.trash.words.filter(x=>x.id!==id);
+  save(); renderTrash();
+}
+function restoreAllTrash(){
+  (db.trash.topics||[]).forEach(t=>{
+    db.words.push(...(t.words||[]).map(w=>({...w, Topic:t.name, id:w.id||uid()})));
+  });
+  (db.trash.words||[]).forEach(w=>db.words.push({...w, deletedAt:undefined, id:w.id||uid()}));
+  db.trash={words:[],topics:[]};
+  save(); renderTrash(); toast("Đã khôi phục tất cả.");
+}
+function emptyTrash(){
+  if(!confirm("Xóa vĩnh viễn toàn bộ thùng rác?")) return;
+  db.trash={words:[],topics:[]};
+  save(); renderTrash(); toast("Đã xóa vĩnh viễn thùng rác.");
+}
+
+function renderGraph(){
+  const arr=selectedWords();
+  graphBox.innerHTML = arr.map(w=>`
+    <div class="card" style="box-shadow:none;margin-bottom:10px">
+      <b>${esc(w.Emoji||"")} ${esc(w.Word)}</b>
+      <div class="muted">${esc(w.MeaningVN||"")}</div>
+      <div>${String(w.RelatedWords||"").split(";").filter(Boolean).map(x=>`<span class="badge">${esc(x.trim())}</span>`).join("")}</div>
+    </div>`).join("") || `<div class="empty">Chưa có dữ liệu RelatedWords.</div>`;
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="vocabulary-srs-backup.json"; a.click();
+}
+function importJSON(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{try{db=JSON.parse(reader.result); if(!db.settings) db.settings={autoAudio:true};
+if(typeof db.settings.randomStudy === "undefined") db.settings.randomStudy = false;
+if(typeof db.settings.voiceName === "undefined") db.settings.voiceName = "";
+if(typeof db.settings.voiceRate === "undefined") db.settings.voiceRate = 0.85;
+if(typeof db.settings.voicePitch === "undefined") db.settings.voicePitch = 1; if(!db.trash) db.trash={words:[],topics:[]}; if(!db.trash.words) db.trash.words=[]; if(!db.trash.topics) db.trash.topics=[]; save();toast("Đã restore dữ liệu.")}catch{toast("File JSON lỗi.")}};
+  reader.readAsText(file);
+}
+function populateVoices(){
+  const sel=document.getElementById("voiceSelect");
+  if(!sel) return;
+  const voices=speechSynthesis.getVoices().filter(v=>/en|English|US|UK/i.test(v.lang+" "+v.name));
+  const current=db.settings?.voiceName || "";
+  sel.innerHTML = `<option value="">Auto English voice</option>` + voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+  sel.value = current;
+  const rate=document.getElementById("voiceRate");
+  const pitch=document.getElementById("voicePitch");
+  if(rate) rate.value = db.settings?.voiceRate || 0.85;
+  if(pitch) pitch.value = db.settings?.voicePitch || 1;
+}
+function saveVoiceSettings(){
+  const sel=document.getElementById("voiceSelect");
+  const rate=document.getElementById("voiceRate");
+  const pitch=document.getElementById("voicePitch");
+  db.settings.voiceName = sel?.value || "";
+  db.settings.voiceRate = Number(rate?.value || 0.85);
+  db.settings.voicePitch = Number(pitch?.value || 1);
+  localStorage.setItem("vocabSRSPro",JSON.stringify(db));
+}
+function testVoice(){
+  const w=getCurrentWord?.();
+  speakQueue([w?.WordAudio || w?.Word || "bed", 500, w?.FullSentence || "I usually sleep on my bed at ten p.m."]);
+}
+function renderAll(){
+  renderStats();renderTopics();renderStudy();renderWords(); if(document.getElementById("trashTopicRows")) renderTrash();
+  if(document.getElementById("autoAudio")) document.getElementById("autoAudio").checked = db.settings?.autoAudio !== false;
+  if(document.getElementById("randomStudy")) document.getElementById("randomStudy").checked = db.settings?.randomStudy === true;
+  populateVoices();
+}
+buildForm(); clearForm(); renderAll();
+speechSynthesis.onvoiceschanged=()=>{ populateVoices(); };
+document.addEventListener("keydown",(e)=>{
+  const modalOpen=document.getElementById("editModalBg")?.classList.contains("show");
+  const typing = document.activeElement && ["INPUT","TEXTAREA"].includes(document.activeElement.tagName);
+  if(e.key==="Escape" && modalOpen){ closeStudyEditModal(); return; }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==="s" && modalOpen){ e.preventDefault(); saveStudyEdit(); return; }
+  if(e.key.toLowerCase()==="e" && !typing && !modalOpen){ openStudyEditModal(); return; }
+  if(e.key===" " && !typing && !modalOpen){e.preventDefault(); flipCard()}
+  if(e.key==="ArrowRight" && !typing && !modalOpen) nextCard()
+  if(e.key==="ArrowLeft" && !typing && !modalOpen) prevCard()
+  if(e.key==='1' && !typing && !modalOpen) gradeCard(0)
+  if(e.key==='2' && !typing && !modalOpen) gradeCard(1)
+  if(e.key==='3' && !typing && !modalOpen) gradeCard(2)
+  if(e.key==='4' && !typing && !modalOpen) gradeCard(3)
+  if((e.key==="r" || e.key==="R") && !typing && !modalOpen){
+    speakWordAndSentence(getCurrentWord());
+  }
+});
+
+function handleSRSShortcut(e){
+  const modalOpen=document.getElementById("editModalBg")?.classList.contains("show");
+  const typing=document.activeElement && ["INPUT","TEXTAREA"].includes(document.activeElement.tagName);
+  if(modalOpen || typing) return;
+  if(e.key==="1"){ e.preventDefault(); gradeCard(0); }
+  if(e.key==="2"){ e.preventDefault(); gradeCard(1); }
+  if(e.key==="3"){ e.preventDefault(); gradeCard(2); }
+  if(e.key==="4"){ e.preventDefault(); gradeCard(3); }
+}
+document.addEventListener("keydown", handleSRSShortcut);
+</script>
+</body>
+</html>
